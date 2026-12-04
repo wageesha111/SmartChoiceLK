@@ -2735,3 +2735,21 @@ html[data-intro="on"] .sc-header { opacity: 0; transform: translateY(-120%); poi
   mask-image: var(--sc-warm-mask);
 }
 @media (max-width: 767px) { .sc-warm { --sc-warm-mask: radial-gradient(circle 230px at var(--lx, 50%) var(--ly, 45%), #000 0%, rgba(0,0,0,.85) 35%, rgba(0,0,0,.4) 66%, transparent 100%); } }
+
+/* Opening doors on the browser's own scroll timeline (smooth on phones; JS is the fallback).
+   The hero section is 200vh; its "contain" range is the screen of scroll while it fills the view. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sc-doors { view-timeline: --sc-doors block; }
+    .sc-doors .sc-door-words { animation: sc-door-words linear both; animation-timeline: --sc-doors; animation-range: contain 0% contain 6%; }
+    .sc-doors .sc-door-cue { animation: sc-door-cue linear both; animation-timeline: --sc-doors; animation-range: contain 0% contain 12%; }
+    .sc-doors .sc-door-l { animation: sc-door-l ease-in-out both; animation-timeline: --sc-doors; animation-range: contain 7% contain 87%; }
+    .sc-doors .sc-door-r { animation: sc-door-r ease-in-out both; animation-timeline: --sc-doors; animation-range: contain 7% contain 87%; }
+    .sc-doors .sc-door-veil { animation: sc-door-veil linear both; animation-timeline: --sc-doors; animation-range: contain 7% contain 64%; }
+  }
+}
+@keyframes sc-door-words { to { opacity: 0; transform: translateY(-24px); } }
+@keyframes sc-door-cue { to { opacity: 0; } }
+@keyframes sc-door-l { 0% { transform: translate3d(0,0,0); box-shadow: none; } 8% { box-shadow: 24px 0 48px rgba(0,0,0,.55); } 100% { transform: translate3d(-100%,0,0); box-shadow: 24px 0 48px rgba(0,0,0,.55); } }
+@keyframes sc-door-r { 0% { transform: translate3d(0,0,0); box-shadow: none; } 8% { box-shadow: -24px 0 48px rgba(0,0,0,.55); } 100% { transform: translate3d(100%,0,0); box-shadow: -24px 0 48px rgba(0,0,0,.55); } }
+@keyframes sc-door-veil { to { opacity: 0; } }
