@@ -51,7 +51,7 @@ function Face({ copy }: { copy?: boolean }) {
           Smart Choice LK · Raddoluwa, Seeduwa
         </p>
         <Title
-          className="sc-hero-in mt-5 font-[Oswald,Sora,sans-serif] text-[clamp(3.1rem,10.5vw,9.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.005em]"
+          className="sc-hero-in mt-5 font-[Oswald,Sora,sans-serif] text-[clamp(2.6rem,10.5vw,9.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.005em]"
           style={{ animationDelay: '120ms' }}
         >
           Choose smart.
@@ -218,7 +218,7 @@ export default function SmokeHero() {
         <div
           ref={cueRef}
           aria-hidden="true"
-          className="sc-door-cue pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/55 motion-reduce:hidden"
+          className="sc-door-cue pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/55 motion-reduce:hidden [@media(max-height:640px)]:hidden"
         >
           Scroll
           <span className="sc-hero-cue h-9 w-px bg-white/60" />
