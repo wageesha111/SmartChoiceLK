@@ -146,7 +146,7 @@ export default function RoomHero({ lead = false }: { lead?: boolean }) {
         aria-label="Featured rooms"
         className={`relative bg-ink text-white motion-reduce:h-auto ${lead ? 'h-[500vh]' : 'h-[400vh]'}`}
       >
-        <div ref={stageRef} className="sticky top-0 h-screen min-h-[560px] overflow-hidden motion-reduce:relative">
+        <div ref={stageRef} className="sticky top-0 h-screen min-h-[560px] overflow-hidden supports-[height:100dvh]:h-[100dvh] motion-reduce:relative">
           {/* Room photos */}
           {ROOM_SCENES.map((s, i) => (
             <div
@@ -297,14 +297,14 @@ export default function RoomHero({ lead = false }: { lead?: boolean }) {
 
           {/* Trust strip */}
           <div className="absolute inset-x-0 bottom-4 z-[6] pl-4 pr-20 sm:bottom-6 sm:pr-28">
-            <ul className="mx-auto flex max-w-[1100px] snap-x gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.06] p-2 backdrop-blur-md [scrollbar-width:none] sm:grid sm:grid-cols-4 sm:overflow-visible">
+            <ul className="mx-auto grid max-w-[1100px] grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-white/[0.06] p-1.5 backdrop-blur-md sm:grid-cols-4 sm:gap-2 sm:p-2">
               {TRUST_ITEMS.map(({ icon: Icon, title, desc }) => (
-                <li key={title} className="flex min-w-max snap-start items-center gap-3 rounded-xl px-3 py-2 sm:min-w-0">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-electric-300">
-                    <Icon className="h-4 w-4" />
+                <li key={title} className="flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 sm:gap-3 sm:px-3 sm:py-2">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/10 text-electric-300 sm:h-9 sm:w-9 sm:rounded-xl">
+                    <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
-                  <span>
-                    <span className="block text-xs font-bold text-white sm:text-[13px]">{title}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-bold leading-tight text-white sm:text-[13px]">{title}</span>
                     <span className="hidden text-[11px] leading-snug text-white/55 lg:block">{desc}</span>
                   </span>
                 </li>

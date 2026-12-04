@@ -51,7 +51,7 @@ function Face({ copy }: { copy?: boolean }) {
           Smart Choice LK · Raddoluwa, Seeduwa
         </p>
         <Title
-          className="sc-hero-in mt-5 font-[Oswald,Sora,sans-serif] text-[clamp(3.1rem,10.5vw,9.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.005em]"
+          className="sc-hero-in mt-5 font-[Oswald,Sora,sans-serif] text-[clamp(2.6rem,10.5vw,9.5rem)] font-semibold uppercase leading-[0.92] tracking-[-0.005em]"
           style={{ animationDelay: '120ms' }}
         >
           Choose smart.
@@ -200,7 +200,7 @@ export default function SmokeHero() {
       aria-label="Welcome to Smart Choice LK"
       className="absolute inset-x-0 top-0 z-10 h-[200vh] motion-reduce:relative motion-reduce:h-screen"
     >
-      <div className="sticky top-0 h-screen min-h-[560px] overflow-hidden">
+      <div className="sticky top-0 h-screen min-h-[560px] overflow-hidden supports-[height:100dvh]:h-[100dvh]">
         {/* dark behind the doors: the gap opens on night, then the room fades up */}
         <div ref={veilRef} aria-hidden="true" className="sc-door-veil pointer-events-none absolute inset-0 bg-ink" />
         <div ref={leftRef} className="sc-door-l absolute inset-y-0 left-0 z-[1] w-1/2 overflow-hidden will-change-transform">
@@ -218,7 +218,7 @@ export default function SmokeHero() {
         <div
           ref={cueRef}
           aria-hidden="true"
-          className="sc-door-cue pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/55 motion-reduce:hidden"
+          className="sc-door-cue pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/55 motion-reduce:hidden [@media(max-height:640px)]:hidden"
         >
           Scroll
           <span className="sc-hero-cue h-9 w-px bg-white/60" />
