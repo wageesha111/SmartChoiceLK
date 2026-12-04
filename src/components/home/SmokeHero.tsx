@@ -5,8 +5,8 @@ import React, { useEffect, useRef } from 'react';
 /**
  * Opening hero: a night photo of a living room, soft a warm light that follows the cursor, and the
  * shop's name. Scrolling opens it like two doors down the middle, onto the room hero below.
- * The room hero (next sibling, pulled up by its own -mt-[100vh]) is held in place underneath
- * while the doors open, the same way the old intro handed off to it.
+ * It lies over the room hero's first screen (see page.tsx); the room hero is already pinned
+ * underneath, so nothing below has to be moved while the doors open.
  */
 
 const PHOTO = 'https://res.cloudinary.com/xdgeoud6/image/upload/f_auto,q_auto,w_2000/smartchoice/hero/night-living-room';
@@ -44,7 +44,7 @@ function Face({ copy }: { copy?: boolean }) {
       </div>
 
       <div
-        className="relative flex h-full flex-col items-center justify-center px-6 text-center text-white"
+        className="sc-door-words relative flex h-full flex-col items-center justify-center px-6 text-center text-white"
         style={{ opacity: 'calc(1 - var(--words, 0))', transform: 'translateY(calc(var(--words, 0) * -24px))' }}
       >
         <p className="sc-hero-in text-[11px] font-semibold uppercase tracking-[0.42em] text-white/65 sm:text-xs">
@@ -83,6 +83,16 @@ export default function SmokeHero() {
     const section = sectionRef.current;
     if (!section) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Browsers with scroll-driven animations open the doors on the compositor: smooth on phones.
+    const cssDriven = CSS.supports('animation-timeline: view()');
+    section.classList.toggle('sc-doors', cssDriven);
+    // keep the hero clean: no site header until the doors are mostly open
+    const updateHeader = (o: number, r: DOMRect) => {
+      const root = document.documentElement;
+      const heroOn = o < 0.6 && r.bottom > 0;
+      if (heroOn && root.dataset.intro !== 'on') root.dataset.intro = 'on';
+      else if (!heroOn && root.dataset.intro === 'on') delete root.dataset.intro;
+    };
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -92,9 +102,14 @@ export default function SmokeHero() {
       const raw = total > 0 ? clamp(-r.top / total) : 0;
       const o = easeInOut(clamp((raw - 0.07) / 0.8));
       // the words leave first, so the doors never cut through letters
-      section.style.setProperty('--words', clamp(raw / 0.06).toFixed(3));
       openRef.current = o;
-      section.style.setProperty('--open', o.toFixed(4));
+      section.style.pointerEvents = o > 0.98 ? 'none' : '';
+      if (cssDriven) {
+        // the browser runs the doors on its own scroll timeline (see .sc-doors in globals.css)
+        updateHeader(o, r);
+        return;
+      }
+      section.style.setProperty('--words', clamp(raw / 0.06).toFixed(3));
       const edge = Math.min(1, o * 10);
       if (leftRef.current) {
         leftRef.current.style.transform = `translate3d(${-o * 100}%,0,0)`;
@@ -106,22 +121,7 @@ export default function SmokeHero() {
       }
       if (cueRef.current) cueRef.current.style.opacity = String(1 - clamp(raw * 8));
       if (veilRef.current) veilRef.current.style.opacity = String(1 - clamp(o * 1.4));
-      section.style.pointerEvents = o > 0.98 ? 'none' : '';
-      // keep the hero clean: no site header until the doors are mostly open
-      const root = document.documentElement;
-      const heroOn = o < 0.6 && r.bottom > 0;
-      if (heroOn && root.dataset.intro !== 'on') root.dataset.intro = 'on';
-      else if (!heroOn && root.dataset.intro === 'on') delete root.dataset.intro;
-      const hero = section.nextElementSibling as HTMLElement | null;
-      if (hero) {
-        if (raw > 0 && raw < 1) {
-          const heroTop = r.bottom - h; // where the room hero would sit right now
-          hero.style.transform = `translateY(${-heroTop}px) scale(${0.94 + 0.06 * o})`;
-          hero.style.transformOrigin = `50% ${h / 2}px`;
-        } else {
-          hero.style.transform = '';
-        }
-      }
+      updateHeader(o, r);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -134,8 +134,6 @@ export default function SmokeHero() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       delete document.documentElement.dataset.intro;
-      const hero = section.nextElementSibling as HTMLElement | null;
-      if (hero) hero.style.transform = '';
     };
   }, []);
 
@@ -200,17 +198,17 @@ export default function SmokeHero() {
     <section
       ref={sectionRef}
       aria-label="Welcome to Smart Choice LK"
-      className="relative z-10 -mt-[113px] h-[200vh] motion-reduce:-mt-[76px] motion-reduce:h-screen"
+      className="absolute inset-x-0 top-0 z-10 h-[200vh] motion-reduce:relative motion-reduce:h-screen"
     >
       <div className="sticky top-0 h-screen min-h-[560px] overflow-hidden">
         {/* dark behind the doors: the gap opens on night, then the room fades up */}
-        <div ref={veilRef} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink" />
-        <div ref={leftRef} className="absolute inset-y-0 left-0 z-[1] w-1/2 overflow-hidden will-change-transform">
+        <div ref={veilRef} aria-hidden="true" className="sc-door-veil pointer-events-none absolute inset-0 bg-ink" />
+        <div ref={leftRef} className="sc-door-l absolute inset-y-0 left-0 z-[1] w-1/2 overflow-hidden will-change-transform">
           <div className="absolute inset-y-0 left-0 w-[200%]">
             <Face />
           </div>
         </div>
-        <div ref={rightRef} aria-hidden="true" className="absolute inset-y-0 right-0 z-[1] w-1/2 overflow-hidden will-change-transform">
+        <div ref={rightRef} aria-hidden="true" className="sc-door-r absolute inset-y-0 right-0 z-[1] w-1/2 overflow-hidden will-change-transform">
           <div className="absolute inset-y-0 right-0 w-[200%]">
             <Face copy />
           </div>
@@ -220,7 +218,7 @@ export default function SmokeHero() {
         <div
           ref={cueRef}
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/55 motion-reduce:hidden"
+          className="sc-door-cue pointer-events-none absolute bottom-7 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.3em] text-white/55 motion-reduce:hidden"
         >
           Scroll
           <span className="sc-hero-cue h-9 w-px bg-white/60" />

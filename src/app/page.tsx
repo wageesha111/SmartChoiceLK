@@ -60,11 +60,13 @@ export default function SmartChoiceHomePage() {
     <div className="bg-white font-sans text-ink antialiased">
       <SiteNavbar />
 
-      {/* ───────────────── OPENING: night room, smoke, doors open on scroll ───────────────── */}
-      <SmokeHero />
-
-      {/* ───────────────── HERO: scroll through the rooms ───────────────── */}
-      <RoomHero />
+      {/* ───────────────── OPENING + ROOMS ─────────────────
+          The opening lies on top of the room hero's first screen. The room hero is already
+          pinned underneath, so the doors open onto it without anything being moved by script. */}
+      <div className="relative -mt-[113px] motion-reduce:mt-0">
+        <SmokeHero />
+        <RoomHero lead />
+      </div>
 
       {/* ───────────────── SHOP BY ROOM (BENTO) ───────────────── */}
       <ShopByRoom />

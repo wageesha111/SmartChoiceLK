@@ -14,7 +14,7 @@ import { whatsappLink } from '@/lib/site';
 /**
  * Full-screen room hero. The section is 400vh tall with a sticky stage, so three
  * screen-heights of scroll walk through AC → washer → fridge → TV. GSAP is used only to
- * snap onto each room (no GSAP pin: the Mirror Hall intro transforms this element
+ * snap onto each room (no GSAP pin: the opening doors lie over this element
  * while it hands off, so everything here animates inner elements only).
  */
 
@@ -29,7 +29,8 @@ const parsePos = (focal: string): [number, number] => {
   return [x ?? 50, y ?? 50];
 };
 
-export default function RoomHero() {
+/** `lead`: the first screen is covered by the opening doors, so the rooms start one screen later. */
+export default function RoomHero({ lead = false }: { lead?: boolean }) {
   const { products: ALL_PRODUCTS } = useStore();
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -60,8 +61,10 @@ export default function RoomHero() {
     const update = () => {
       raf = 0;
       const r = section.getBoundingClientRect();
-      const total = r.height - window.innerHeight;
-      const p = total > 0 ? clamp(-r.top / total) : 0;
+      const vh = window.innerHeight;
+      const ld = lead ? vh : 0; // the first screen belongs to the opening doors
+      const total = r.height - vh - ld;
+      const p = total > 0 ? clamp((-r.top - ld) / total) : 0;
       const { index, local } = sceneFromProgress(p, N);
       const fadeIn = smooth(0.35, 0.65, local);
       layerRefs.current.forEach((el, i) => {
@@ -92,17 +95,19 @@ export default function RoomHero() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
 
-    // gentle snap onto each room
+    // gentle snap onto each room (not on touch screens: snapping fights finger scrolling there)
+    const touch = window.matchMedia('(hover: none)').matches;
     let kill: (() => void) | undefined;
     let cancelled = false;
     (async () => {
+      if (touch) return;
       const { gsap } = await import('gsap');
       const { ScrollTrigger } = await import('gsap/ScrollTrigger');
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
       const st = ScrollTrigger.create({
         trigger: section,
-        start: 'top top',
+        start: () => (lead ? `top+=${window.innerHeight} top` : 'top top'),
         end: 'bottom bottom',
         snap: { snapTo: 1 / (N - 1), duration: { min: 0.2, max: 0.6 }, delay: 0.12, ease: 'power1.inOut' },
       });
@@ -116,7 +121,7 @@ export default function RoomHero() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [lead]);
 
   const goTo = (i: number) => {
     if (reduced) {
@@ -125,8 +130,9 @@ export default function RoomHero() {
     }
     const section = sectionRef.current;
     if (!section) return;
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    const total = section.offsetHeight - window.innerHeight;
+    const ld = lead ? window.innerHeight : 0;
+    const top = section.getBoundingClientRect().top + window.scrollY + ld;
+    const total = section.offsetHeight - window.innerHeight - ld;
     window.scrollTo({ top: top + (i / (N - 1)) * total, behavior: 'smooth' });
   };
 
@@ -138,7 +144,7 @@ export default function RoomHero() {
         ref={sectionRef}
         id="hero"
         aria-label="Featured rooms"
-        className="relative -mt-[100vh] h-[400vh] bg-ink text-white motion-reduce:mt-0 motion-reduce:h-auto"
+        className={`relative bg-ink text-white motion-reduce:h-auto ${lead ? 'h-[500vh]' : 'h-[400vh]'}`}
       >
         <div ref={stageRef} className="sticky top-0 h-screen min-h-[560px] overflow-hidden motion-reduce:relative">
           {/* Room photos */}
