@@ -200,7 +200,7 @@ export default function SmokeHero() {
       aria-label="Welcome to Smart Choice LK"
       className="absolute inset-x-0 top-0 z-10 h-[200vh] motion-reduce:relative motion-reduce:h-screen"
     >
-      <div className="sticky top-0 h-screen min-h-[560px] overflow-hidden">
+      <div className="sticky top-0 h-screen min-h-[560px] overflow-hidden supports-[height:100dvh]:h-[100dvh]">
         {/* dark behind the doors: the gap opens on night, then the room fades up */}
         <div ref={veilRef} aria-hidden="true" className="sc-door-veil pointer-events-none absolute inset-0 bg-ink" />
         <div ref={leftRef} className="sc-door-l absolute inset-y-0 left-0 z-[1] w-1/2 overflow-hidden will-change-transform">

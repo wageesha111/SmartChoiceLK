@@ -139,7 +139,7 @@ export default function ProductGallery({ product }: { product: Product }) {
       </TiltCard>
 
       {visible.length > 1 && (
-        <div className="sc-no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-1">
+        <div className="sc-no-scrollbar -mx-2 mt-2 flex gap-3 overflow-x-auto p-2">
           {media.map((m, i) => {
             if (failed && m.type === 'video') return null;
             const active = i === index;
@@ -149,7 +149,7 @@ export default function ProductGallery({ product }: { product: Product }) {
                 onClick={() => (m.type === 'video' ? playVideo() : setIndex(i))}
                 aria-label={m.type === 'video' ? 'Play product video' : `Show photo ${i + 1}`}
                 aria-pressed={active}
-                className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl ring-2 transition-all ${
+                className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-mist ring-2 ring-offset-2 ring-offset-white transition-all ${
                   active ? 'ring-electric' : 'ring-transparent opacity-60 hover:opacity-100'
                 }`}
               >
